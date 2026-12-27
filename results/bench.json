@@ -1,0 +1,149 @@
+{
+  "platforms": {
+    "correct": {
+      "what": "Bundled platform, no bugs",
+      "cases": 1000,
+      "failed": 0,
+      "counts": {},
+      "examples": {}
+    },
+    "watermark": {
+      "what": "Skips events older than the last run",
+      "cases": 1000,
+      "failed": 353,
+      "counts": {
+        "lost": 353
+      },
+      "examples": {
+        "lost": {
+          "anomaly": "LOST: serving never got a value that was published before. For ann at minute 163, serving got nothing and should have got #3",
+          "story": [
+            " 110  publish to the online store",
+            " 127  event #3 for ann (happened at 101, 26 min late)",
+            " 133  publish to the online store",
+            " 163  the live model reads ann"
+          ]
+        }
+      }
+    },
+    "last-write-wins": {
+      "what": "Ignores event time when writing",
+      "cases": 1000,
+      "failed": 736,
+      "counts": {
+        "lost": 566,
+        "backwards": 315
+      },
+      "examples": {
+        "lost": {
+          "anomaly": "LOST: serving never got a value that was published before. For ann at minute 165, serving got #5 and should have got #4",
+          "story": [
+            " 138  event #4 for ann (happened at 138)",
+            " 147  event #5 for ann (happened at 133, 14 min late)",
+            " 164  publish to the online store",
+            " 165  the live model reads ann"
+          ]
+        },
+        "backwards": {
+          "anomaly": "BACKWARDS: serving went back to an older value. For bob at minute 146, serving got #3 and should have got #4",
+          "story": [
+            " 100  event #4 for bob (happened at 71, 29 min late)",
+            " 114  publish to the online store",
+            " 122  event #3 for bob (happened at 68, 54 min late)",
+            " 125  the live model reads bob",
+            " 145  publish to the online store",
+            " 146  the live model reads bob"
+          ]
+        }
+      }
+    },
+    "marks-done-early": {
+      "what": "Records success before finishing",
+      "cases": 1000,
+      "failed": 429,
+      "counts": {
+        "lost": 429
+      },
+      "examples": {
+        "lost": {
+          "anomaly": "LOST: serving never got a value that was published before. For ann at minute 163, serving got nothing and should have got #3",
+          "story": [
+            " 127  event #3 for ann (happened at 101, 26 min late)",
+            " 132  publish to the online store, crashes halfway",
+            " 133  publish to the online store",
+            " 163  the live model reads ann"
+          ]
+        }
+      }
+    },
+    "event-time-join": {
+      "what": "Training ignores arrival time",
+      "cases": 1000,
+      "failed": 806,
+      "counts": {
+        "future": 806
+      },
+      "examples": {
+        "future": {
+          "anomaly": "FUTURE: training saw a value that had not arrived yet. For ann at minute 116, training got #3 and should have got nothing",
+          "story": [
+            " 116  the live model reads ann",
+            " 127  event #3 for ann (happened at 101, 26 min late)"
+          ]
+        }
+      }
+    },
+    "feast-incremental": {
+      "what": "Feast, materialize_incremental",
+      "cases": 40,
+      "failed": 35,
+      "counts": {
+        "lost": 18,
+        "future": 32
+      },
+      "examples": {
+        "future": {
+          "anomaly": "FUTURE: training saw a value that had not arrived yet. For ann at minute 116, training got #3 and should have got nothing",
+          "story": [
+            " 116  the live model reads ann",
+            " 127  event #3 for ann (happened at 101, 26 min late)"
+          ]
+        },
+        "lost": {
+          "anomaly": "LOST: serving never got a value that was published before. For ann at minute 163, serving got nothing and should have got #3",
+          "story": [
+            " 110  publish to the online store",
+            " 127  event #3 for ann (happened at 101, 26 min late)",
+            " 133  publish to the online store",
+            " 163  the live model reads ann"
+          ]
+        }
+      }
+    },
+    "feast-full": {
+      "what": "Feast, materialize the full range",
+      "cases": 40,
+      "failed": 32,
+      "counts": {
+        "future": 32
+      },
+      "examples": {
+        "future": {
+          "anomaly": "FUTURE: training saw a value that had not arrived yet. For ann at minute 116, training got #3 and should have got nothing",
+          "story": [
+            " 116  the live model reads ann",
+            " 127  event #3 for ann (happened at 101, 26 min late)"
+          ]
+        }
+      }
+    },
+    "feast-full-arrival": {
+      "what": "Feast, full range and arrival-time filter",
+      "cases": 40,
+      "failed": 0,
+      "counts": {},
+      "examples": {}
+    }
+  },
+  "feast_version": "0.69.0"
+}
